@@ -38,6 +38,8 @@ test('camera never jumps and progress never goes back', () => {
     prev = s;
   }
   assert.deepEqual(tl.at(tl.duration).progress, [2, 0, 1, -1]);
+  assert.equal(tl.at(tl.duration).totals, 1);
+  assert.ok(!tl.at(tl.duration - 3.1).totals);
 });
 
 test('the vehicle passes a middle stop without pausing, vanishing or snapping round', () => {
@@ -59,7 +61,7 @@ test('the vehicle passes a middle stop without pausing, vanishing or snapping ro
 });
 
 test('fastest is half the length of fast', () => {
-  const [fast, fastest] = ['fast', 'fastest'].map(speed => E.buildTimeline(routes, { ...size, speed }).duration - 1.4);
+  const [fast, fastest] = ['fast', 'fastest'].map(speed => E.buildTimeline(routes, { ...size, speed }).duration - 3);
   assert.ok(Math.abs(fastest * 2 - fast) < 1e-6);
 });
 

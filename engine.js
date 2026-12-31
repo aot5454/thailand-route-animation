@@ -14,7 +14,7 @@
   const STEPS = 72;
   const START_HOLD = 0.4;
   const OUTRO = 2.4;
-  const END_HOLD = 1.4;
+  const END_HOLD = 3;
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mix = (a, b, t) => a + (b - a) * t;
@@ -197,7 +197,9 @@
         };
       }
       progress[s.ri] = total;
-      return { cam: s.kind === 'end' ? s.cam : glide(s.from, s.to, t, s.to), progress, ri: s.ri, vehicle: null, ending: true };
+      return { cam: s.kind === 'end' ? s.cam : glide(s.from, s.to, t, s.to), progress, ri: s.ri, vehicle: null, ending: true,
+        // How visible the closing totals are; they fade in once the camera has settled.
+        totals: s.kind === 'end' ? ease(clamp((now - s.start) / 0.4, 0, 1)) : 0 };
     }
     return { duration: T, at, laid };
   }

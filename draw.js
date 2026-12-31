@@ -139,8 +139,30 @@
     ctx.fillText(route.name, 38, 49, 340);
   }
 
+  // Closing totals, on the same kind of sign as the route names.
+  function drawTotals(ctx, { routes, km }, alpha) {
+    const lines = [`${routes.toLocaleString('en')} ${routes === 1 ? 'route' : 'routes'}`, `${Math.round(km).toLocaleString('en')} km`];
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `600 36px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 48;
+    ctx.beginPath();
+    ctx.roundRect(20, 20, bw, 116, 12);
+    ctx.fillStyle = INK;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.roundRect(24, 24, bw - 8, 108, 8);
+    ctx.strokeStyle = ctx.fillStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    lines.forEach((l, i) => ctx.fillText(l, 44, 68 + i * 44));
+    ctx.restore();
+  }
+
   // `state` is a timeline frame, or null to show every route complete for editing.
-  window.drawScene = function (ctx, map, w, h, routes, laid, state, credit) {
+  window.drawScene = function (ctx, map, w, h, routes, laid, state, totals, credit) {
     const labels = [];
     // The map never rotates or tilts, so screen position is plain scaling. Much faster than map.project for long roads.
     const mid = map.getCenter(), world = 512 * 2 ** map.getZoom(), eye = toMerc(mid.lng, mid.lat);
@@ -193,6 +215,7 @@
         const [s] = shifts();
         drawVehicle(ctx, state.vehicle, project(state.vehicle, s), route.color);
       }
+      if (state.totals) drawTotals(ctx, totals, state.totals);
       if (!state.ending && route.name.trim()) drawSign(ctx, route);
     }
     if (credit) {

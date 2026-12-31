@@ -147,10 +147,16 @@
       }
     });
   }
+  const legKm = (from, s) => (s.mode === 'car' && (roads.get(roadKey(from, s)) || {}).km) || distanceKm(from, s);
+  // Only routes that play count, so a route with one stop is left out.
+  function getTotals(routes) {
+    const played = routes.filter(r => r.stops.length > 1);
+    return { routes: played.length, km: played.reduce((sum, r) => r.stops.slice(1).reduce((n, s, i) => n + legKm(r.stops[i], s), sum), 0) };
+  }
   function distanceText(from, s) {
     const road = s.mode === 'car' ? roads.get(roadKey(from, s)) : null;
     if (road && road.status === 'loading') return 'Finding road';
-    const km = `${Math.round(road && road.km ? road.km : distanceKm(from, s)).toLocaleString('en')} km`;
+    const km = `${Math.round(legKm(from, s)).toLocaleString('en')} km`;
     return road && road.status === 'none' ? `No road, ${km}` : km;
   }
   function showDistances() {
@@ -469,7 +475,7 @@
     const ctx = overlay.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, hh);
-    drawScene(ctx, map, w, hh, state.routes, laid, time === null ? null : timeline.at(time));
+    drawScene(ctx, map, w, hh, state.routes, laid, time === null ? null : timeline.at(time), getTotals(state.routes));
   }
   const view = cam => ({ center: toLngLat(cam), zoom: cam.zoom });
 
@@ -644,7 +650,7 @@
       $('export-status').textContent = 'Finding roads';
       await Promise.race([roadWork, stopped]);
       $('export-status').textContent = 'Loading the map';
-      const tl = buildTimeline(routes, { w, h: hh, speed: state.speed, roadFor });
+      const tl = buildTimeline(routes, { w, h: hh, speed: state.speed, roadFor }), totals = getTotals(routes);
       const codec = await Mediabunny.getFirstEncodableVideoCodec(['avc', 'vp9', 'av1'], { width: canvas.width, height: canvas.height, bitrate: 12e6 });
       if (!codec) throw new Error('No video encoder');
       m = new maplibregl.Map({
@@ -681,7 +687,7 @@
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(m.getCanvas(), 0, 0, canvas.width, canvas.height);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        drawScene(ctx, m, w, hh, routes, tl.laid, f, CREDIT);
+        drawScene(ctx, m, w, hh, routes, tl.laid, f, totals, CREDIT);
         await source.add(i / FPS, 1 / FPS);
         $('export-progress').value = (i + 1) / total;
         $('export-status').textContent = `${Math.floor((i + 1) / total * 100)}% done. Keep this tab open and visible.`;
