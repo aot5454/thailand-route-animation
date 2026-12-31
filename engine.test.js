@@ -40,6 +40,29 @@ test('camera never jumps and progress never goes back', () => {
   assert.deepEqual(tl.at(tl.duration).progress, [2, 0, 1, -1]);
 });
 
+test('the vehicle passes a middle stop without pausing, vanishing or snapping round', () => {
+  const trip = [{ stops: [stop(100.5, 13.75), stop(99.8, 17, 'car'), stop(102.8, 17.4, 'car')] }];
+  const tl = E.buildTimeline(trip, size);
+  let prev = null, passed = false;
+  for (let t = 0.4; t < tl.duration; t += 1 / 60) {
+    const s = tl.at(t), n = s.progress[0];
+    if (n > 0.9 && n < 1.1) {
+      passed = true;
+      assert.equal(s.vehicle.scale, 1);
+      assert.ok(n - prev.progress[0] > 0.002, `paused at ${t}`);
+      const d = s.vehicle.angle - prev.vehicle.angle;
+      assert.ok(Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < 0.35, `snapped at ${t}`);
+    }
+    prev = s;
+  }
+  assert.ok(passed);
+});
+
+test('fastest is half the length of fast', () => {
+  const [fast, fastest] = ['fast', 'fastest'].map(speed => E.buildTimeline(routes, { ...size, speed }).duration - 1.4);
+  assert.ok(Math.abs(fastest * 2 - fast) < 1e-6);
+});
+
 test('the vehicle stays in frame', () => {
   const tl = E.buildTimeline(routes, size);
   for (let t = 0; t <= tl.duration; t += 0.05) {

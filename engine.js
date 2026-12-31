@@ -10,15 +10,23 @@
     boat: { label: 'Boat', bend: 0.12 },
     walk: { label: 'Walk', bend: 0.03 },
   };
-  const SPEEDS = { slow: 1.6, normal: 1, fast: 0.6 };
+  const SPEEDS = { slow: 1.6, normal: 1, fast: 0.6, fastest: 0.3 };
   const STEPS = 72;
-  const HOLD = 0.8;
+  const START_HOLD = 0.4;
   const OUTRO = 2.4;
   const END_HOLD = 1.4;
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mix = (a, b, t) => a + (b - a) * t;
   const ease = t => t * t * (3 - 2 * t);
+  // Even speed, with a soft start over the first `a` of the time and a soft stop over the last `b`.
+  function pace(t, a, b) {
+    const v = 1 / (1 - a / 2 - b / 2);
+    if (t < a) return v * t * t / (2 * a);
+    if (t > 1 - b) return 1 - v * (1 - t) ** 2 / (2 * b);
+    return v * (t - a / 2);
+  }
+  const turn = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
 
   function toMerc(lng, lat) {
     const s = Math.sin(clamp(lat, -85, 85) * Math.PI / 180);
@@ -138,20 +146,21 @@
       if (last) {
         const mid = fit([last, r.stops[0]], w, h);
         const drop = Math.max(0, Math.max(last.zoom, close[0]) - mid.zoom);
-        add(1.6 + drop * 0.3, { kind: 'jump', ri, from: last, to: { ...r.stops[0], zoom: close[0] }, mid });
+        const same = Math.hypot(last.x - r.stops[0].x, last.y - r.stops[0].y) < 1e-6;
+        add(same ? 0.4 : 0.9 + drop * 0.2, { kind: 'jump', ri, from: last, to: { ...r.stops[0], zoom: close[0] }, mid });
       }
-      add(HOLD, { kind: 'hold', ri, done: 0, cam: { ...r.stops[0], zoom: close[0] } });
+      else add(START_HOLD, { kind: 'hold', ri, cam: { ...r.stops[0], zoom: close[0] } });
       r.legs.forEach((leg, i) => {
         const km = distanceKm(routes[ri].stops[i], routes[ri].stops[i + 1]);
-        add(2.2 + 0.9 * Math.log10(1 + km / 50), { kind: 'leg', ri, i, leg, wide: wide[i], z0: close[i], z1: close[i + 1] });
+        add(2.2 + 0.9 * Math.log10(1 + km / 50), { kind: 'leg', ri, i, leg, wide: wide[i], z0: close[i], z1: close[i + 1], before: r.legs[i - 1], after: r.legs[i + 1] });
         last = { ...r.stops[i + 1], zoom: close[i + 1] };
-        add(HOLD, { kind: 'hold', ri, done: i + 1, cam: last });
       });
     });
     if (!segs.length) return null;
     const overview = fit(allPoints(laid), w, h);
     add(OUTRO, { kind: 'outro', ri: segs[segs.length - 1].ri, from: last, to: overview });
-    add(END_HOLD, { kind: 'end', ri: segs[segs.length - 1].ri, cam: overview });
+    add(END_HOLD / k, { // the closing view stays readable at any speed
+      kind: 'end', ri: segs[segs.length - 1].ri, cam: overview });
 
     // Glides from one view to another. With `mid` it pulls back first, pans while wide, then closes in.
     const glide = (from, to, t, mid) => {
@@ -168,15 +177,23 @@
       // progress[r] counts finished legs of route r; -1 means the route has not begun.
       const progress = laid.map((r, i) => (i < s.ri ? r.legs.length : -1));
       const total = laid[s.ri].legs.length;
-      if (s.kind === 'hold') { progress[s.ri] = s.done; return { cam: s.cam, progress, ri: s.ri, vehicle: null }; }
+      if (s.kind === 'hold') { progress[s.ri] = 0; return { cam: s.cam, progress, ri: s.ri, vehicle: null }; }
       if (s.kind === 'jump') return { cam: glide(s.from, s.to, t, s.mid), progress, ri: s.ri, vehicle: null };
       if (s.kind === 'leg') {
-        const e = ease(t), p = s.leg.at(e), eye = s.leg.look(e), pull = Math.sin(Math.PI * t);
+        // Stops along the way are passed without slowing; only the ends of the route ease.
+        const e = pace(t, s.before ? 0 : 0.25, s.after ? 0 : 0.25);
+        const p = s.leg.at(e), eye = s.leg.look(e), pull = Math.sin(Math.PI * t) ** 2;
+        const through = leg => leg && leg.mode === s.leg.mode;
+        // The same vehicle drives on and turns through the stop. A different one shrinks away and the next grows in.
+        const scale = Math.min(through(s.before) ? 1 : t * 10, through(s.after) ? 1 : (1 - t) * 10, 1);
+        let angle = s.leg.angle(e);
+        if (through(s.before) && t < 0.08) angle = turn(angle, s.before.angle(1), 0.5 * (1 - t / 0.08));
+        if (through(s.after) && t > 0.92) angle = turn(angle, s.after.angle(0), 0.5 * (1 - (1 - t) / 0.08));
         progress[s.ri] = s.i + e;
         return {
-          cam: { x: mix(eye.x, s.wide.x, pull * 0.5), y: mix(eye.y, s.wide.y, pull * 0.5), zoom: mix(mix(s.z0, s.z1, e), s.wide.zoom, pull) },
+          cam: { x: mix(eye.x, s.wide.x, pull * 0.5), y: mix(eye.y, s.wide.y, pull * 0.5), zoom: mix(mix(s.z0, s.z1, ease(t)), s.wide.zoom, pull) },
           progress, ri: s.ri,
-          vehicle: { ...p, angle: s.leg.angle(e), mode: s.leg.mode, scale: clamp(Math.min(t, 1 - t) * 10, 0, 1) },
+          vehicle: { ...p, angle, mode: s.leg.mode, scale },
         };
       }
       progress[s.ri] = total;
