@@ -20,6 +20,7 @@
   const CREDIT = '© OpenMapTiles © OpenStreetMap contributors';
   const SHAPES = { wide: [960, 540], tall: [540, 960], square: [540, 540] };
   const FPS = 30;
+  const phone = matchMedia('(max-width: 760px) and (orientation: portrait), (max-width: 560px)'); // same as style.css
 
   // lucide, ISC licence
   const ICONS = {
@@ -383,7 +384,7 @@
       const [lng, lat] = places[i].geometry.coordinates;
       const name = placeName(places[i].properties);
       addStop(r, { name, place: name, lng, lat });
-      renderPanel(true);
+      renderPanel(!phone.matches); // on a phone, close the keyboard and show the stop on the map
       fitTo([laid[state.active]]);
     };
     const run = async () => {
@@ -406,6 +407,7 @@
     const input = h('input', {
       type: 'text', role: 'combobox', placeholder: 'Add a stop in Thailand', autocomplete: 'off',
       'aria-label': 'Add a stop', 'aria-controls': 'results', 'aria-expanded': 'false', 'aria-autocomplete': 'list',
+      onfocus() { if (phone.matches) requestAnimationFrame(() => input.parentElement.scrollIntoView({ block: 'start' })); },
       oninput() { clearTimeout(timer); timer = setTimeout(run, 250); },
       onkeydown(e) {
         if (e.isComposing) return;
@@ -416,7 +418,8 @@
         if (e.key === 'ArrowUp') { e.preventDefault(); mark((pick + places.length - 1) % places.length); }
       },
     });
-    return h('div', null, h('div', { className: 'search' }, icon('search'), input), list, note);
+    return h('div', null, h('div', { className: 'search' }, icon('search'), input,
+      h('button', { type: 'button', className: 'btn done', onclick: () => input.blur() }, 'Done')), list, note);
   }
 
   function addStop(r, stop) {
@@ -518,8 +521,8 @@
   }
 
   // The stop nearest to a screen point, if any is close enough to grab. The open route wins ties.
-  function stopAt(point) {
-    let best = null, least = 14;
+  function stopAt(point, reach = matchMedia('(pointer: coarse)').matches ? 24 : 14) {
+    let best = null, least = reach;
     state.routes.forEach((r, ri) => r.stops.forEach(s => {
       const p = map.project(s), d = Math.hypot(p.x - point.x, p.y - point.y) - (ri === state.active ? 0.5 : 0);
       if (d < least) { least = d; best = s; }
@@ -742,6 +745,8 @@
   dialog.querySelectorAll('[data-close]').forEach(b => { b.onclick = () => dialog.close(); });
 
   // ---- Start ----
+  // Enter finishes a name, which also closes a phone's keyboard.
+  $('routes').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.matches('.name')) e.target.blur(); });
   $('add-route').append(icon('plus'), 'Add route');
   $('add-route').onclick = () => { state.routes.push(newRoute()); state.active = state.routes.length - 1; changed(); renderPanel(true); };
   $('open-export').append(icon('download'), 'Save video');

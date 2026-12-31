@@ -6,7 +6,7 @@ Plan routes on a map of Thailand, play them as an animation, and save the result
 
 ## Start
 
-Open `index.html` in Chrome. There is nothing to install or build, but you need an internet connection for the map, search and roads.
+Open `index.html` in Chrome and press **Make a route**, or open `app.html` to go straight to the app. It works on computers and phones. There is nothing to install or build, but you need an internet connection for the map, search and roads.
 
 Saving video needs a browser with WebCodecs. The app has been tested in Chrome only.
 
@@ -32,6 +32,9 @@ Routes are saved in your browser, on your computer only.
 
 | File | Purpose |
 | --- | --- |
+| `index.html`, `landing/` | Cover page |
+| `app.html`, `style.css` | The app's page and layout |
+| `base.css` | Colors, font and buttons shared by both pages |
 | `app.js` | Panel, map, search, roads, playback and video export |
 | `engine.js` | Route shapes, camera and timing, with no browser code |
 | `draw.js` | Draws routes, vehicles and names, for both the page and the video |

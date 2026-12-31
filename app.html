@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Routes, Thailand route animation</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23b80f64' stroke-width='4'%3E%3Cpath d='M9 22C9 12 23 20 23 10'/%3E%3Ccircle cx='9' cy='25' r='3'/%3E%3Ccircle cx='23' cy='7' r='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="vendor/maplibre-gl.css">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="panel" aria-label="Routes">
+    <header class="panel-head">
+      <h1>Routes</h1>
+      <button type="button" class="btn" id="add-route"></button>
+    </header>
+    <div id="routes"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="map-wrap">
+      <div id="map"></div>
+      <canvas id="overlay" aria-hidden="true"></canvas>
+      <p id="map-error" class="map-error" hidden></p>
+    </div>
+    <div class="player" role="group" aria-label="Animation">
+      <button type="button" class="btn primary" id="play"></button>
+      <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Position in the animation">
+      <span id="clock" class="clock"></span>
+      <label class="speed">Speed
+        <select id="speed">
+          <option value="slow">Slow</option>
+          <option value="normal">Normal</option>
+          <option value="fast">Fast</option>
+          <option value="fastest">Fastest</option>
+        </select>
+      </label>
+      <button type="button" class="btn" id="open-export"></button>
+    </div>
+  </main>
+
+  <dialog id="export" aria-labelledby="export-title">
+    <h2 id="export-title">Save video</h2>
+    <form id="export-form">
+      <fieldset>
+        <legend>Shape</legend>
+        <div class="shapes">
+          <label><input type="radio" name="shape" value="wide" checked><span class="shape"><i style="width:48px;height:27px"></i></span>Wide<small>1920 × 1080</small></label>
+          <label><input type="radio" name="shape" value="tall"><span class="shape"><i style="width:27px;height:48px"></i></span>Tall<small>1080 × 1920</small></label>
+          <label><input type="radio" name="shape" value="square"><span class="shape"><i style="width:36px;height:36px"></i></span>Square<small>1080 × 1080</small></label>
+        </div>
+      </fieldset>
+      <p id="export-note" class="note"></p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button type="submit" class="btn primary">Save video</button>
+      </div>
+    </form>
+    <div id="export-work" hidden>
+      <canvas id="export-canvas" aria-label="Video preview"></canvas>
+      <progress id="export-progress" max="1" value="0" aria-label="Video progress"></progress>
+      <p id="export-status" class="note" role="status"></p>
+      <div class="actions"><button type="button" class="btn" data-close>Cancel</button></div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden><span></span><button type="button" class="btn">Undo</button></div>
+
+  <script src="vendor/maplibre-gl.js"></script>
+  <script src="vendor/mediabunny.js" defer></script>
+  <script src="thailand.js"></script>
+  <script src="engine.js"></script>
+  <script src="draw.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

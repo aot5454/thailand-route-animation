@@ -1,0 +1,36 @@
+/* Shared by the cover (index.html) and the app (app.html). */
+@font-face { font-family: Overpass; font-weight: 100 900; font-display: swap; src: url(vendor/overpass-latin-ext.woff2) format('woff2'); unicode-range: U+100-2BA, U+1E00-1EFF, U+20A0-20BF; }
+@font-face { font-family: Overpass; font-weight: 100 900; font-display: swap; src: url(vendor/overpass-latin.woff2) format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2212; }
+
+:root {
+  color-scheme: light;
+  --ink: #172430;
+  --ink-2: #465564;
+  --ink-3: #5f6d7a;
+  --panel: #f3f6f8;
+  --raised: #ffffff;
+  --press: #e6ebef;
+  --line: rgb(23 36 48 / 12%);
+  --edge: rgb(23 36 48 / 48%);
+  --course: #b80f64;
+  --course-press: #980a51;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--course); outline-offset: 2px; }
+svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+.btn, .icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--raised); font-weight: 500; white-space: nowrap; cursor: pointer;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+.btn:hover { background: var(--press); }
+.btn.primary { background: var(--course); border-color: transparent; color: #fff; }
+.btn.primary:hover { background: var(--course-press); }
+.btn:disabled { background: var(--press); border-color: transparent; color: var(--ink-3); cursor: not-allowed; }
+.icon-btn { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--ink-3); }
+.icon-btn:hover { background: var(--press); color: var(--ink); }

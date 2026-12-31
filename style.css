@@ -1,22 +1,3 @@
-@font-face { font-family: Overpass; font-weight: 100 900; font-display: swap; src: url(vendor/overpass-latin-ext.woff2) format('woff2'); unicode-range: U+100-2BA, U+1E00-1EFF, U+20A0-20BF; }
-@font-face { font-family: Overpass; font-weight: 100 900; font-display: swap; src: url(vendor/overpass-latin.woff2) format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2212; }
-
-:root {
-  color-scheme: light;
-  --ink: #172430;
-  --ink-2: #465564;
-  --ink-3: #5f6d7a;
-  --panel: #f3f6f8;
-  --raised: #ffffff;
-  --press: #e6ebef;
-  --line: rgb(23 36 48 / 12%);
-  --edge: rgb(23 36 48 / 48%);
-  --course: #b80f64;
-  --course-press: #980a51;
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
 body {
   margin: 0; height: 100vh; height: 100dvh; overflow: hidden;
   display: grid; grid-template-columns: 360px minmax(0, 1fr);
@@ -24,23 +5,6 @@ body {
   font: 400 15px/20px Overpass, system-ui, sans-serif;
 }
 h1, h2 { margin: 0; font-weight: 600; font-size: 20px; line-height: 24px; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--course); outline-offset: 2px; }
-svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-
-.btn, .icon-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
-  background: var(--raised); font-weight: 500; white-space: nowrap; cursor: pointer;
-  transition: background-color 140ms var(--ease), color 140ms var(--ease);
-}
-.btn:hover { background: var(--press); }
-.btn.primary { background: var(--course); border-color: transparent; color: #fff; }
-.btn.primary:hover { background: var(--course-press); }
-.btn:disabled { background: var(--press); border-color: transparent; color: var(--ink-3); cursor: not-allowed; }
-.icon-btn { width: 32px; height: 32px; padding: 0; border: 0; background: none; color: var(--ink-3); }
-.icon-btn:hover { background: var(--press); color: var(--ink); }
-
 /* Panel */
 .panel { overflow-y: auto; border-right: 1px solid var(--line); }
 .panel-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 16px; background: var(--panel); }
@@ -64,7 +28,8 @@ svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; s
 .route-open b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .route-open span { display: block; font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.colors { display: flex; align-items: center; gap: 8px; margin: 4px 0 12px; }
+.done { display: none; }
+.colors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .color { width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
 .color[aria-pressed=true] { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
 .colors .link { margin-left: 4px; font-size: 13px; }
@@ -88,9 +53,9 @@ svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; s
 .leg select:hover { background-color: var(--press); }
 .km { margin-left: auto; padding-right: 8px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
-.search { position: relative; margin-top: 12px; }
+.search { position: relative; display: flex; gap: 8px; margin-top: 12px; }
 .search svg { position: absolute; left: 12px; top: 11px; color: var(--ink-3); pointer-events: none; }
-.search input { width: 100%; height: 40px; padding: 0 12px 0 40px; border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); }
+.search input { flex: 1; min-width: 0; height: 40px; padding: 0 12px 0 40px; border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); }
 .results { list-style: none; margin: 4px 0 0; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--raised); }
 .results li { padding: 8px; border-radius: 4px; cursor: pointer; }
 .results li[aria-selected=true] { background: var(--press); }
@@ -139,13 +104,43 @@ progress { display: block; width: 100%; height: 8px; accent-color: var(--course)
 .toast .btn:hover { background: rgb(255 255 255 / 16%); }
 .toast :focus-visible { outline-color: #fff; }
 
-@media (max-width: 760px) {
-  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56dvh minmax(0, 1fr); }
+@media (max-width: 1000px) {
+  body { grid-template-columns: 304px minmax(0, 1fr); }
+  .player { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; }
+  #scrub { flex-basis: calc(100% - 208px); }
+  .speed { margin-right: auto; }
+}
+/* Phones: map on top, routes below. */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 560px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 52vh minmax(0, 1fr); grid-template-rows: 52dvh minmax(0, 1fr); }
   .stage { order: -1; }
   .panel { border-right: 0; border-top: 1px solid var(--line); }
-  .player { flex-wrap: wrap; gap: 8px 12px; padding: 8px 12px; }
-  #scrub { flex-basis: calc(100% - 200px); }
-  .speed { margin-right: auto; }
+  .panel-head { padding: 8px 16px; }
+  /* While typing, the panel takes the whole screen so the keyboard does not hide the results. */
+  .panel:has(input:not([type=color]):focus) { position: fixed; inset: 0; z-index: 4; border: 0; padding-bottom: 60vh; background: var(--panel); }
+  .search:has(input:focus) .done { display: inline-flex; }
+  .search { scroll-margin-top: 72px; }
+}
+/* Fingers need bigger targets, and iOS zooms the page when a field is under 16px. */
+@media (pointer: coarse) {
+  .btn, .speed select { height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .grip { width: 40px !important; }
+  .stop-row { height: 48px; }
+  .leg { height: 44px; }
+  .leg select { height: 44px; }
+  .rail { top: -24px; height: 92px; }
+  .name { height: 40px; }
+  .swatch { width: 32px; height: 32px; }
+  .color { width: 28px; height: 28px; }
+  .colors .link { min-height: 44px; margin: 0; padding: 0 4px; }
+  .route-head { gap: 4px; }
+  .route-head .icon-btn { width: 40px; }
+  .search input { height: 48px; }
+  .search svg { top: 15px; }
+  .results li { padding: 12px 8px; }
+  .stop-row .dot { margin-left: 4px; }
+  #scrub { height: 44px; }
   .name, .search input, select { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -4,73 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Thailand route animation</title>
+  <meta name="description" content="Put your stops on a map of Thailand, watch the route travel between them, and save it as a video.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23b80f64' stroke-width='4'%3E%3Cpath d='M9 22C9 12 23 20 23 10'/%3E%3Ccircle cx='9' cy='25' r='3'/%3E%3Ccircle cx='23' cy='7' r='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="vendor/maplibre-gl.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="landing/map.webp">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="landing/landing.css">
 </head>
 <body>
-  <aside class="panel" aria-label="Routes">
-    <header class="panel-head">
-      <h1>Routes</h1>
-      <button type="button" class="btn" id="add-route"></button>
-    </header>
-    <div id="routes"></div>
-  </aside>
-
-  <main class="stage">
-    <div class="map-wrap">
-      <div id="map"></div>
-      <canvas id="overlay" aria-hidden="true"></canvas>
-      <p id="map-error" class="map-error" hidden></p>
-    </div>
-    <div class="player" role="group" aria-label="Animation">
-      <button type="button" class="btn primary" id="play"></button>
-      <input type="range" id="scrub" min="0" max="1" step="0.01" value="0" aria-label="Position in the animation">
-      <span id="clock" class="clock"></span>
-      <label class="speed">Speed
-        <select id="speed">
-          <option value="slow">Slow</option>
-          <option value="normal">Normal</option>
-          <option value="fast">Fast</option>
-          <option value="fastest">Fastest</option>
-        </select>
-      </label>
-      <button type="button" class="btn" id="open-export"></button>
-    </div>
-  </main>
-
-  <dialog id="export" aria-labelledby="export-title">
-    <h2 id="export-title">Save video</h2>
-    <form id="export-form">
-      <fieldset>
-        <legend>Shape</legend>
-        <div class="shapes">
-          <label><input type="radio" name="shape" value="wide" checked><span class="shape"><i style="width:48px;height:27px"></i></span>Wide<small>1920 × 1080</small></label>
-          <label><input type="radio" name="shape" value="tall"><span class="shape"><i style="width:27px;height:48px"></i></span>Tall<small>1080 × 1920</small></label>
-          <label><input type="radio" name="shape" value="square"><span class="shape"><i style="width:36px;height:36px"></i></span>Square<small>1080 × 1080</small></label>
-        </div>
-      </fieldset>
-      <p id="export-note" class="note"></p>
-      <div class="actions">
-        <button type="button" class="btn" data-close>Cancel</button>
-        <button type="submit" class="btn primary">Save video</button>
+  <main>
+    <section class="cover">
+      <canvas id="cover-map" role="img" aria-label="Map of Thailand with a route drawing itself from Bangkok to Pai, and another between Phuket, Ko Phi Phi and Krabi"></canvas>
+      <div class="cover-text">
+        <h1>Turn your Thailand trip into a moving map</h1>
+        <p>Add your stops, choose how you travelled, and save the journey as a video</p>
+        <a class="btn primary" href="app.html">Make a route</a>
       </div>
-    </form>
-    <div id="export-work" hidden>
-      <canvas id="export-canvas" aria-label="Video preview"></canvas>
-      <progress id="export-progress" max="1" value="0" aria-label="Video progress"></progress>
-      <p id="export-status" class="note" role="status"></p>
-      <div class="actions"><button type="button" class="btn" data-close>Cancel</button></div>
-    </div>
-  </dialog>
+      <button type="button" class="btn" id="cover-toggle" hidden></button>
+      <p class="credit">© <a href="https://openmaptiles.org">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>
+    </section>
 
-  <div id="toast" class="toast" role="status" hidden><span></span><button type="button" class="btn">Undo</button></div>
+    <section class="how">
+      <div>
+        <h2>From first stop to finished video</h2>
+        <ol class="line">
+          <li><h3>Add your stops</h3><p>Search in Thai or English, or tap the map. Rename any stop to make it yours.</p></li>
+          <li><h3>Choose how you travelled</h3><p>Plane, car, train, boat or walk. Cars follow the real roads.</p></li>
+          <li><h3>Press play</h3><p>The map follows you from stop to stop, then shows how many kilometres you covered.</p></li>
+          <li><h3>Save the video</h3><p>Wide, tall or square, ready to post.</p></li>
+        </ol>
+      </div>
+      <picture>
+        <source media="(max-width: 760px)" srcset="landing/app-phone.webp" width="780" height="1688">
+        <img src="landing/app.webp" width="1440" height="860" loading="lazy" alt="The app, with a list of stops beside a map of Thailand showing two routes">
+      </picture>
+    </section>
+  </main>
+  <footer>
+    <p>No account needed. Your routes are saved in your own browser.</p>
+    <a href="https://github.com/aot5454/thailand-route-animation">Source on GitHub</a>
+  </footer>
 
-  <script src="vendor/maplibre-gl.js"></script>
-  <script src="vendor/mediabunny.js" defer></script>
-  <script src="thailand.js"></script>
   <script src="engine.js"></script>
   <script src="draw.js"></script>
-  <script src="app.js"></script>
+  <script src="landing/roads.js"></script>
+  <script src="landing/landing.js"></script>
 </body>
 </html>
